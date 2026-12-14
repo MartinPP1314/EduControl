@@ -1,0 +1,10 @@
+node_modules/
+.env
+supabase-ca.crt
+/EduControl-codigo-fuente.zip
+data/*.db
+data/*.db-shm
+data/*.db-wal
+android/.gradle/
+android/local.properties
+android/**/build/

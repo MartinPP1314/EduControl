@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Mis estudiantes</a>
+          <a href="/apoderado/alertas">Alertas</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <div class="dashboard-heading">
+        <div>
+          <p class="dashboard-eyebrow">Seguimiento de asistencia</p>
+          <h1>Alertas de mis estudiantes</h1>
+          <p class="muted">Consulta alertas asociadas a estudiantes vinculados a tu cuenta. Solo lectura.</p>
+        </div>
+      </div>
+
+      <section class="card">
+        <form method="GET" action="/apoderado/alertas">
+          <div class="row">
+            <label>Estudiante
+              <select name="studentId">
+                <option value="">Todos mis estudiantes</option>
+                <% students.forEach((student) => { %>
+                  <option value="<%= student.id %>" <%= Number(studentId) === student.id ? 'selected' : '' %>><%= student.first_name %> <%= student.last_name %></option>
+                <% }) %>
+              </select>
+            </label>
+            <label>Estado
+              <select name="status">
+                <option value="">Todos los estados</option>
+                <option value="pendiente" <%= statusFilter === 'pendiente' ? 'selected' : '' %>>Pendiente</option>
+                <option value="revisada" <%= statusFilter === 'revisada' ? 'selected' : '' %>>Revisada</option>
+                <option value="resuelta" <%= statusFilter === 'resuelta' ? 'selected' : '' %>>Resuelta</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit">Filtrar alertas</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Historial de alertas</h2>
+        <% if (alerts.length) { %>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Estudiante</th><th>Curso</th><th>Situación</th><th>Fecha</th><th>Estado</th></tr></thead>
+              <tbody>
+                <% alerts.forEach((alert) => { %>
+                  <tr>
+                    <td><a href="/apoderado/estudiantes/<%= alert.student_id %>"><%= alert.first_name %> <%= alert.last_name %></a></td>
+                    <td><%= alert.course_name %> <span class="table-secondary"><%= alert.course_level %> · <%= alert.academic_year %></span></td>
+                    <td>
+                      <% if (alert.alert_type === 'asistencia_bajo_85') { %>
+                        Asistencia inferior al 85% · <%= Number(alert.attendance_percentage).toFixed(1) %>%
+                      <% } else { %>
+                        Tres inasistencias consecutivas · <%= alert.streak_start_date %> a <%= alert.trigger_date %>
+                      <% } %>
+                    </td>
+                    <td><%= alert.generated_at %></td>
+                    <td><span class="alert-status <%= alert.status %>"><%= alert.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="muted">No hay alertas para los filtros seleccionados.</p>
+        <% } %>
+      </section>
+    </main>
+    <script>
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

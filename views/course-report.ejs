@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Inicio</a>
+          <a href="/historial">Historial</a>
+          <% if (user && user.role === 'admin') { %>
+            <a href="/admin/cursos">Cursos</a>
+          <% } %>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <div class="section-heading report-heading">
+        <div>
+          <p class="dashboard-eyebrow">Datos reales de EduControl</p>
+          <h1>Informes</h1>
+          <p class="muted">Consulta y descarga reportes de asistencia y matrículas según tus cursos autorizados.</p>
+        </div>
+      </div>
+
+      <section class="card">
+        <form method="GET" action="/reportes">
+          <div class="report-filter-grid">
+            <label>Tipo de informe
+              <select id="report-type" name="type">
+                <% Object.entries(reportTypes).forEach(([value, label]) => { %>
+                  <option value="<%= value %>" <%= reportType === value ? 'selected' : '' %>><%= label %></option>
+                <% }) %>
+              </select>
+            </label>
+
+            <label id="course-filter" <%= reportType === 'student' ? 'hidden' : '' %>>Curso <span id="course-requirement"><%= reportType === 'course' ? '(obligatorio)' : '(opcional)' %></span>
+              <select name="courseId">
+                <option value="">Todos mis cursos autorizados</option>
+                <% courses.forEach((course) => { %>
+                  <option value="<%= course.id %>" <%= Number(selectedCourseId) === course.id ? 'selected' : '' %>><%= course.name %> - <%= course.academic_year %></option>
+                <% }) %>
+              </select>
+            </label>
+
+            <label id="student-filter" <%= reportType !== 'student' ? 'hidden' : '' %>>Estudiante
+              <select name="studentId">
+                <option value="">Selecciona un estudiante</option>
+                <% students.forEach((student) => { %>
+                  <option value="<%= student.id %>" <%= Number(selectedStudentId) === student.id ? 'selected' : '' %>><%= student.first_name %> <%= student.last_name %> - <%= student.rut %></option>
+                <% }) %>
+              </select>
+            </label>
+
+            <label>Desde
+              <input type="date" name="dateFrom" value="<%= dateFrom %>" />
+            </label>
+            <label>Hasta
+              <input type="date" name="dateTo" value="<%= dateTo %>" />
+            </label>
+          </div>
+          <div class="report-filter-actions">
+            <button type="submit">Ver informe</button>
+          </div>
+        </form>
+      </section>
+
+      <% if (reportError) { %>
+        <div class="flash error" role="alert"><%= reportError %></div>
+      <% } %>
+
+      <% if (report) { %>
+        <section class="card report-overview">
+          <% if (report.establishmentName) { %><p class="report-school-name"><%= report.establishmentName %></p><% } %>
+          <div class="section-heading">
+            <div>
+              <h2><%= report.title %></h2>
+              <p class="muted"><strong><%= report.subject %></strong> · Período: <%= report.period %></p>
+              <p class="small">Generado el <%= report.generatedAt %>. El porcentaje cuenta presentes y atrasados sobre sesiones no justificadas; los registros justificados no descuentan asistencia.</p>
+            </div>
+            <div class="report-downloads">
+              <form method="GET" action="/reportes/descargar/pdf">
+                <input type="hidden" name="type" value="<%= reportType %>" />
+                <% if (selectedCourseId) { %><input type="hidden" name="courseId" value="<%= selectedCourseId %>" /><% } %>
+                <% if (selectedStudentId) { %><input type="hidden" name="studentId" value="<%= selectedStudentId %>" /><% } %>
+                <input type="hidden" name="dateFrom" value="<%= dateFrom %>" />
+                <input type="hidden" name="dateTo" value="<%= dateTo %>" />
+                <button class="report-download-button" type="submit">Descargar PDF</button>
+              </form>
+              <form method="GET" action="/reportes/descargar/excel">
+                <input type="hidden" name="type" value="<%= reportType %>" />
+                <% if (selectedCourseId) { %><input type="hidden" name="courseId" value="<%= selectedCourseId %>" /><% } %>
+                <% if (selectedStudentId) { %><input type="hidden" name="studentId" value="<%= selectedStudentId %>" /><% } %>
+                <input type="hidden" name="dateFrom" value="<%= dateFrom %>" />
+                <input type="hidden" name="dateTo" value="<%= dateTo %>" />
+                <button class="report-download-button excel" type="submit">Descargar Excel</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="report-summary-grid">
+            <% report.summary.forEach((item) => { %>
+              <div class="report-summary-card">
+                <span><%= item.label %></span>
+                <strong><%= item.value %></strong>
+              </div>
+            <% }) %>
+          </div>
+        </section>
+
+        <% report.sections.forEach((section) => { %>
+          <section class="card">
+            <h2><%= section.title %></h2>
+            <% if (section.rows.length) { %>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><% section.columns.forEach((column) => { %><th><%= column.label %></th><% }) %></tr>
+                  </thead>
+                  <tbody>
+                    <% section.rows.forEach((row) => { %>
+                      <tr><% section.columns.forEach((column) => { %><td><%= row[column.key] === null || row[column.key] === undefined || row[column.key] === '' ? '—' : row[column.key] %></td><% }) %></tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <p class="muted">No hay registros para los filtros seleccionados.</p>
+            <% } %>
+          </section>
+        <% }) %>
+      <% } %>
+    </main>
+    <script>
+      const reportType = document.getElementById('report-type');
+      const courseFilter = document.getElementById('course-filter');
+      const studentFilter = document.getElementById('student-filter');
+      const courseRequirement = document.getElementById('course-requirement');
+      function updateReportFilters() {
+        const individualReport = reportType.value === 'student';
+        courseFilter.hidden = individualReport;
+        studentFilter.hidden = !individualReport;
+        courseFilter.querySelector('select').required = reportType.value === 'course';
+        studentFilter.querySelector('select').required = individualReport;
+        courseRequirement.textContent = reportType.value === 'course' ? '(obligatorio)' : '(opcional)';
+      }
+      updateReportFilters();
+      reportType.addEventListener('change', updateReportFilters);
+
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

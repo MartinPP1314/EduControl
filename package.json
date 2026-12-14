@@ -1,0 +1,28 @@
+{
+  "name": "educontrol",
+  "version": "1.0.0",
+  "description": "Sistema de control de asistencia estudiantil",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "test:unit": "node --test tests/unit.test.js",
+    "test:system": "node --test tests/system.test.js",
+    "migrate:supabase": "node scripts/migrate-sqlite-to-supabase.js"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.118.0",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.1",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "pdfkit": "^0.20.2",
+    "pg": "^8.13.1",
+    "qrcode": "^1.5.4",
+    "sqlite3": "^5.1.7"
+  }
+}

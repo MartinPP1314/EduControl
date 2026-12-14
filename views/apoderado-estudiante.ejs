@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Mis estudiantes</a>
+          <a href="/apoderado/alertas">Alertas</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <div class="dashboard-heading">
+        <div>
+          <p class="dashboard-eyebrow">Asistencia autorizada</p>
+          <h1><%= student.first_name %> <%= student.last_name %></h1>
+          <p class="muted"><%= student.relationship || 'Estudiante vinculado' %> · <%= student.student_status %></p>
+        </div>
+      </div>
+
+      <section class="grid dashboard-stats" aria-label="Resumen de asistencia">
+        <div class="stat"><h3>Asistencia</h3><p><%= summary.attendancePercentage === null ? 'Sin datos' : `${summary.attendancePercentage}%` %></p><span>Justificados no descuentan</span></div>
+        <div class="stat"><h3>Presentes</h3><p><%= summary.present %></p></div>
+        <div class="stat"><h3>Atrasos</h3><p><%= summary.late %></p></div>
+        <div class="stat"><h3>Inasistencias</h3><p><%= summary.absent %></p></div>
+        <div class="stat"><h3>Justificados</h3><p><%= summary.justified %></p></div>
+      </section>
+
+      <section class="card">
+        <h2>Cursos y matrículas</h2>
+        <% if (courses.length) { %>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Curso</th><th>Nivel</th><th>Año</th><th>Matrícula</th></tr></thead>
+              <tbody>
+                <% courses.forEach((course) => { %>
+                  <tr>
+                    <td><%= course.name %></td>
+                    <td><%= course.level %></td>
+                    <td><%= course.academic_year %></td>
+                    <td><%= course.enrollment_status %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="muted">No hay matrículas registradas.</p>
+        <% } %>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Historial de asistencia</h2>
+            <p class="muted">El porcentaje considera presentes y atrasados sobre registros no justificados.</p>
+          </div>
+        </div>
+        <form method="GET" action="/apoderado/estudiantes/<%= student.id %>">
+          <div class="row">
+            <label>Desde <input type="date" name="dateFrom" value="<%= dateFrom %>" /></label>
+            <label>Hasta <input type="date" name="dateTo" value="<%= dateTo %>" /></label>
+            <label>Estado
+              <select name="status">
+                <option value="">Todos</option>
+                <option value="Presente" <%= statusFilter === 'Presente' ? 'selected' : '' %>>Presente</option>
+                <option value="Atrasado" <%= statusFilter === 'Atrasado' ? 'selected' : '' %>>Atrasado</option>
+                <option value="Ausente" <%= statusFilter === 'Ausente' ? 'selected' : '' %>>Ausente</option>
+                <option value="Justificado" <%= statusFilter === 'Justificado' ? 'selected' : '' %>>Justificado</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit">Filtrar</button>
+        </form>
+
+        <% if (records.length) { %>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha</th><th>Curso</th><th>Año</th><th>Estado</th></tr></thead>
+              <tbody>
+                <% records.forEach((record) => { %>
+                  <tr>
+                    <td><%= record.attendance_date %></td>
+                    <td><%= record.course_name %></td>
+                    <td><%= record.academic_year %></td>
+                    <td><span class="badge <%= record.status.toLowerCase() %>"><%= record.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="muted">No hay registros para los filtros seleccionados.</p>
+        <% } %>
+      </section>
+
+      <section class="card">
+        <h2>Alertas relacionadas</h2>
+        <% if (alerts.length) { %>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Curso</th><th>Alerta</th><th>Generada</th><th>Estado</th></tr></thead>
+              <tbody>
+                <% alerts.forEach((alert) => { %>
+                  <tr>
+                    <td><%= alert.course_name %></td>
+                    <td><%= alert.alert_type === 'asistencia_bajo_85' ? `Asistencia inferior al 85% (${Number(alert.attendance_percentage).toFixed(1)}%)` : 'Tres inasistencias consecutivas' %></td>
+                    <td><%= alert.generated_at %></td>
+                    <td><span class="alert-status <%= alert.status %>"><%= alert.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="muted">No hay alertas para este estudiante.</p>
+        <% } %>
+      </section>
+    </main>
+    <script>
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Inicio</a>
+          <a href="/admin/estudiantes">Estudiantes</a>
+          <a href="/admin/profesores">Profesores</a>
+          <a href="/admin/apoderados">Apoderados</a>
+          <a href="/admin/cursos">Cursos</a>
+          <a href="/admin/matriculas">Matrículas</a>
+          <a href="/admin/crear">Crear</a>
+          <a href="/reportes">Reportes</a>
+          <a href="/historial">Historial</a>
+          <a href="/admin/alertas">Alertas</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <div class="dashboard-heading">
+        <div>
+          <p class="dashboard-eyebrow">Resumen del establecimiento</p>
+          <h1>Panel administrativo</h1>
+          <p class="muted">Indicadores actualizados con los registros de EduControl.</p>
+        </div>
+      </div>
+
+      <section class="grid dashboard-stats" aria-label="Indicadores generales">
+        <div class="stat"><h3>Estudiantes</h3><p><%= stats.totalStudents %></p><span>Total registrado</span></div>
+        <div class="stat"><h3>Profesores</h3><p><%= stats.totalTeachers %></p><span>Total registrado</span></div>
+        <div class="stat"><h3>Cursos</h3><p><%= stats.totalCourses %></p><span>Total registrado</span></div>
+        <div class="stat"><h3>Registros hoy</h3><p><%= stats.todayRecords %></p><span>Asistencias ingresadas</span></div>
+        <div class="stat stat-highlight">
+          <h3>Asistencia del período</h3>
+          <p><%= stats.attendanceRate === null ? 'Sin datos' : `${stats.attendanceRate}%` %></p>
+          <span><%= stats.attendanceTotal %> registros evaluables · últimos 30 días</span>
+        </div>
+      </section>
+
+      <section class="card dashboard-card dashboard-alert-overview">
+        <div class="section-heading">
+          <div>
+            <h2>Alertas por inasistencia</h2>
+            <p class="muted"><%= stats.pendingAlerts %> pendientes · <%= stats.openAlerts - stats.pendingAlerts %> revisadas</p>
+          </div>
+          <a href="/admin/alertas" class="btn-link">Ver alertas e historial</a>
+        </div>
+        <% if (recentAlerts.length) { %>
+          <div class="table-wrap">
+            <table class="dashboard-table">
+              <thead><tr><th>Estudiante</th><th>Curso</th><th>Situación</th><th>Estado</th></tr></thead>
+              <tbody>
+                <% recentAlerts.forEach((alert) => { %>
+                  <tr>
+                    <td><%= alert.first_name %> <%= alert.last_name %></td>
+                    <td><%= alert.course_name %></td>
+                    <td><%= alert.alert_type === 'asistencia_bajo_85' ? `Asistencia ${Number(alert.attendance_percentage).toFixed(1)}%` : 'Tres inasistencias consecutivas' %></td>
+                    <td><span class="alert-status <%= alert.status %>"><%= alert.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="empty-state">No hay alertas pendientes ni en seguimiento.</p>
+        <% } %>
+      </section>
+
+      <section class="dashboard-grid">
+        <div class="card dashboard-card attendance-card">
+          <div class="section-heading">
+            <div>
+              <h2>Asistencia diaria</h2>
+              <p class="muted">Registros por estado · últimos 7 días</p>
+            </div>
+            <span class="period-label"><%= attendanceChart[0].date %> — <%= todayDate %></span>
+          </div>
+          <div class="attendance-legend" aria-label="Estados de asistencia">
+            <span><i class="legend-dot present"></i>Presente</span>
+            <span><i class="legend-dot absent"></i>Ausente</span>
+            <span><i class="legend-dot late"></i>Atrasado</span>
+            <span><i class="legend-dot justified"></i>Justificado</span>
+          </div>
+          <% if (stats.attendanceTotal === 0 || attendanceChart.every((day) => day.total === 0)) { %>
+            <p class="empty-state">No hay registros de asistencia en los últimos 7 días.</p>
+          <% } else { %>
+            <div class="attendance-chart" role="img" aria-label="Gráfico de registros de asistencia por día y estado">
+              <% attendanceChart.forEach((day) => { %>
+                <div class="chart-column" title="<%= day.date %>: <%= day.present %> presentes, <%= day.absent %> ausentes, <%= day.late %> atrasados y <%= day.justified %> justificados">
+                  <span class="chart-total"><%= day.total || '' %></span>
+                  <div class="chart-plot">
+                    <% if (day.total > 0) { %>
+                      <div class="attendance-bar" style="height: <%= day.height %>%">
+                        <span class="bar-segment present" style="height: <%= day.presentHeight %>%"></span>
+                        <span class="bar-segment absent" style="height: <%= day.absentHeight %>%"></span>
+                        <span class="bar-segment late" style="height: <%= day.lateHeight %>%"></span>
+                        <span class="bar-segment justified" style="height: <%= day.justifiedHeight %>%"></span>
+                      </div>
+                    <% } %>
+                  </div>
+                  <span class="chart-label"><%= day.label %></span>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="card dashboard-card">
+          <div class="section-heading">
+            <div>
+              <h2>Mayor inasistencia</h2>
+              <p class="muted">Estudiantes activos · últimos 30 días</p>
+            </div>
+          </div>
+          <% if (studentsWithMostAbsences.length) { %>
+            <div class="table-wrap">
+              <table class="dashboard-table">
+                <thead>
+                  <tr><th>Estudiante</th><th>Ausencias</th><th>% ausencias</th></tr>
+                </thead>
+                <tbody>
+                  <% studentsWithMostAbsences.forEach((student) => { %>
+                    <tr>
+                      <td><%= student.first_name %> <%= student.last_name %></td>
+                      <td><strong><%= student.absences %></strong> / <%= student.records %></td>
+                      <td><span class="absence-rate"><%= student.absenceRate %>%</span></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <p class="empty-state">No se registran inasistencias de estudiantes activos en este período.</p>
+          <% } %>
+        </div>
+      </section>
+
+      <section class="card dashboard-card">
+        <div class="section-heading">
+          <div>
+            <h2>Estadísticas por curso</h2>
+            <p class="muted">Matrículas activas; el porcentaje excluye inasistencias justificadas.</p>
+          </div>
+          <a href="/admin/cursos" class="btn-link">Ver cursos</a>
+        </div>
+        <% if (courseStats.length) { %>
+          <div class="table-wrap">
+            <table class="dashboard-table">
+              <thead>
+                <tr><th>Curso</th><th>Estudiantes activos</th><th>Registros</th><th>Asistencia</th><th>Estado</th></tr>
+              </thead>
+              <tbody>
+                <% courseStats.forEach((course) => { %>
+                  <tr>
+                    <td><strong><%= course.name %></strong><span class="table-secondary"><%= course.level %></span></td>
+                    <td><%= course.student_count %></td>
+                    <td><%= course.records %></td>
+                    <td><%= course.attendanceRate === null ? 'Sin registros' : `${course.attendanceRate}%` %></td>
+                    <td><span class="course-status <%= course.status === 'activo' ? 'is-active' : '' %>"><%= course.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="empty-state">Aún no hay cursos registrados.</p>
+        <% } %>
+      </section>
+
+      <div class="card dashboard-card">
+        <div class="section-heading">
+          <h2>Crear registros</h2>
+        </div>
+        <div class="row">
+          <a href="/admin/estudiantes" class="btn-link">Crear estudiante</a>
+          <a href="/admin/profesores" class="btn-link">Crear profesor</a>
+          <a href="/admin/cursos" class="btn-link">Crear curso</a>
+          <a href="/admin/matriculas" class="btn-link">Crear matrícula</a>
+        </div>
+      </div>
+
+      <div class="card dashboard-card">
+        <div class="section-heading">
+          <div>
+            <h2>Actividad reciente</h2>
+            <p class="muted">Últimos cambios registrados en el sistema.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="dashboard-table">
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Entidad</th>
+                <th>Acción</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (recentAudits.length) { %>
+                <% recentAudits.forEach((row) => { %>
+                <tr>
+                  <td><%= row.full_name || 'Sistema' %></td>
+                  <td><%= row.entity_type %></td>
+                  <td><%= row.action %></td>
+                  <td><%= new Date(row.created_at).toLocaleString('es-CL') %></td>
+                </tr>
+                <% }) %>
+              <% } else { %>
+                <tr><td colspan="4" class="empty-cell">No hay actividad registrada.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <script>
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

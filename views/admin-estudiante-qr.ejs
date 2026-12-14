@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-store" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .qr-card { max-width: 640px; margin: 32px auto; text-align: center; }
+      .qr-image { display: block; width: min(100%, 360px); height: auto; margin: 24px auto; }
+      .qr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+      .qr-actions a { display: inline-block; padding: 0.75rem 1rem; border-radius: 10px; background: #2563eb; color: white; font-weight: 700; text-decoration: none; }
+      .qr-actions a.secondary { background: #e2e8f0; color: #0f172a; }
+      .qr-warning { color: #92400e; background: #fffbeb; border-radius: 8px; padding: 12px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Inicio</a>
+          <a href="/admin/estudiantes">Estudiantes</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <section class="card qr-card">
+        <h1>Código QR del estudiante</h1>
+        <p><strong><%= student.first_name %> <%= student.last_name %></strong></p>
+        <p class="qr-warning">Este código no contiene datos personales. Si emites otro código, el anterior quedará revocado.</p>
+        <img class="qr-image" src="<%= qrDataUrl %>" alt="Código QR único del estudiante" />
+        <div class="qr-actions">
+          <a href="<%= qrDataUrl %>" download="educontrol-estudiante-<%= student.id %>.png">Descargar QR</a>
+          <a class="secondary" href="/admin/estudiantes">Volver a estudiantes</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Inicio</a>
+          <a href="/admin/estudiantes">Estudiantes</a>
+          <a href="/admin/profesores">Profesores</a>
+          <a href="/admin/cursos">Cursos</a>
+          <a href="/admin/matriculas">Matrículas</a>
+          <a href="/admin/crear">Crear</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <h1>Crear registros</h1>
+
+      <div class="grid">
+        <div class="card">
+          <h2>Estudiantes</h2>
+          <p>Registrar un estudiante nuevo y asociarlo a un curso inicial.</p>
+          <a href="/admin/estudiantes" class="btn-link">Ir a crear estudiante</a>
+        </div>
+
+        <div class="card">
+          <h2>Profesores</h2>
+          <p>Crear nuevas cuentas para docentes del sistema.</p>
+          <a href="/admin/profesores" class="btn-link">Ir a crear profesor</a>
+        </div>
+
+        <div class="card">
+          <h2>Cursos</h2>
+          <p>Crear cursos, asignar profesores y mantener el año académico.</p>
+          <a href="/admin/cursos" class="btn-link">Ir a crear curso</a>
+        </div>
+
+        <div class="card">
+          <h2>Matrículas</h2>
+          <p>Inscribir estudiantes en cursos y períodos académicos.</p>
+          <a href="/admin/matriculas" class="btn-link">Ir a crear matrícula</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Resumen rápido</h2>
+        <p><strong>Estudiantes:</strong> <%= students.length %></p>
+        <p><strong>Profesores:</strong> <%= teachers.length %></p>
+        <p><strong>Cursos:</strong> <%= courses.length %></p>
+        <p><strong>Matrículas:</strong> <%= enrollments.length %></p>
+      </div>
+    </main>
+    <script>
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

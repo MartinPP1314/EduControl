@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Inicio</a>
+          <a href="/admin/estudiantes">Estudiantes</a>
+          <a href="/admin/profesores">Profesores</a>
+          <a href="/admin/cursos">Cursos</a>
+          <a href="/admin/matriculas">Matrículas</a>
+          <a href="/admin/crear">Crear</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <h1>Administración de cursos</h1>
+
+      <div class="card">
+        <h2>Crear curso</h2>
+        <form method="POST" action="/admin/cursos">
+          <div class="row">
+            <label>Nombre <input type="text" name="name" required /></label>
+            <label>Nivel/grado <input type="text" name="level" required /></label>
+            <label>Año académico <input type="number" name="academic_year" required /></label>
+          </div>
+          <div class="row">
+            <label>Profesor responsable
+              <select name="teacher_id">
+                <option value="">Sin asignar</option>
+                <% teachers.forEach((teacher) => { %>
+                  <option value="<%= teacher.id %>"><%= teacher.full_name %></option>
+                <% }) %>
+              </select>
+            </label>
+            <label>Estado <select name="status"><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select></label>
+          </div>
+          <button type="submit">Guardar curso</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Cursos disponibles</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Nivel</th>
+                <th>Año</th>
+                <th>Profesor</th>
+                <th>Estudiantes</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% courses.forEach((course) => { %>
+                <tr>
+                  <td><%= course.name %></td>
+                  <td><%= course.level %></td>
+                  <td><%= course.academic_year %></td>
+                  <td><%= course.teacher_name || 'Sin asignar' %></td>
+                  <td><%= course.total_students %></td>
+                  <td><%= course.status %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <script>
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

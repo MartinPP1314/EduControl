@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Inicio</a>
+          <a href="/admin/estudiantes">Estudiantes</a>
+          <a href="/admin/profesores">Profesores</a>
+          <a href="/admin/cursos">Cursos</a>
+          <a href="/admin/matriculas">Matrículas</a>
+          <a href="/admin/crear">Crear</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <h1>Gestión de profesores</h1>
+
+      <div class="card">
+        <h2>Nuevo profesor</h2>
+        <form method="POST" action="/admin/profesores">
+          <div class="row">
+            <label>RUT <input type="text" name="rut" required /></label>
+            <label>Nombre completo <input type="text" name="full_name" required /></label>
+          </div>
+          <div class="row">
+            <label>Correo <input type="email" name="email" required /></label>
+            <label>Contraseña <input type="password" name="password" required /></label>
+          </div>
+          <button type="submit">Guardar profesor</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Profesores registrados</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>RUT</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Rol</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% teachers.forEach((teacher) => { %>
+                <tr>
+                  <td><%= teacher.rut %></td>
+                  <td><%= teacher.full_name %></td>
+                  <td><%= teacher.email %></td>
+                  <td><%= teacher.role %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <script>
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

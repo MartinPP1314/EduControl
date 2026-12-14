@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Inicio</a>
+          <% if (user.role === 'profesor' || user.role === 'admin') { %>
+            <% if (user && ['admin', 'profesor'].includes(user.role)) { %>
+              <a href="/reportes">Reportes</a>
+            <% } %>
+          <% } %>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <h1>Historial de asistencia</h1>
+
+      <div class="card">
+        <form method="GET" action="/historial">
+          <div class="row">
+            <label>Curso
+              <select name="courseId">
+                <option value="">Todos</option>
+                <% allowedCourses.forEach((course) => { %>
+                  <option value="<%= course.id %>" <%= Number(courseId) === course.id ? 'selected' : '' %>><%= course.name %></option>
+                <% }) %>
+              </select>
+            </label>
+            <label>Estado
+              <select name="status">
+                <option value="">Todos</option>
+                <option value="Presente" <%= status === 'Presente' ? 'selected' : '' %>>Presente</option>
+                <option value="Ausente" <%= status === 'Ausente' ? 'selected' : '' %>>Ausente</option>
+                <option value="Atrasado" <%= status === 'Atrasado' ? 'selected' : '' %>>Atrasado</option>
+                <option value="Justificado" <%= status === 'Justificado' ? 'selected' : '' %>>Justificado</option>
+              </select>
+            </label>
+            <label>Desde <input type="date" name="dateFrom" value="<%= dateFrom %>" /></label>
+            <label>Hasta <input type="date" name="dateTo" value="<%= dateTo %>" /></label>
+          </div>
+          <button type="submit">Filtrar</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Estudiante</th>
+                <th>Curso</th>
+                <th>Estado</th>
+                <th>Observación</th>
+                <th>Registrado por</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% records.forEach((row) => { %>
+                <tr>
+                  <td><%= row.attendance_date %></td>
+                  <td><%= row.first_name %> <%= row.last_name %> (<%= row.rut %>)</td>
+                  <td><%= row.course_name %></td>
+                  <td><span class="badge <%= row.status.toLowerCase() %>"><%= row.status %></span></td>
+                  <td><%= row.observation || '-' %></td>
+                  <td><%= row.recorded_by_name %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <script>
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

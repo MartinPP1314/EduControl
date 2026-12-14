@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Inicio</a>
+          <a href="/admin/estudiantes">Estudiantes</a>
+          <a href="/admin/profesores">Profesores</a>
+          <a href="/admin/cursos">Cursos</a>
+          <a href="/admin/matriculas">Matrículas</a>
+          <a href="/admin/apoderados">Apoderados</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <div class="dashboard-heading">
+        <div>
+          <p class="dashboard-eyebrow">Acceso familiar</p>
+          <h1>Gestión de apoderados</h1>
+          <p class="muted">Administra cuentas y verifica los vínculos con estudiantes.</p>
+        </div>
+      </div>
+
+      <section class="card">
+        <h2>Registrar apoderado</h2>
+        <form method="POST" action="/admin/apoderados">
+          <div class="row">
+            <label>RUT <input name="rut" required placeholder="12.345.678-9" /></label>
+            <label>Nombre completo <input name="full_name" required /></label>
+          </div>
+          <div class="row">
+            <label>Correo <input type="email" name="email" required /></label>
+            <label>Contraseña inicial <input type="password" name="password" required autocomplete="new-password" /></label>
+          </div>
+          <button type="submit">Registrar apoderado</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Apoderados registrados</h2>
+            <p class="muted"><%= guardians.length %> cuenta(s)</p>
+          </div>
+        </div>
+
+        <% if (guardians.length) { %>
+          <% guardians.forEach((guardian) => { %>
+            <article class="card guardian-admin-card">
+              <div class="section-heading">
+                <div>
+                  <h3><%= guardian.full_name %></h3>
+                  <p class="muted"><%= guardian.linked_student_count %> estudiante(s) vinculado(s)</p>
+                </div>
+                <span class="alert-status <%= guardian.active ? 'pendiente' : 'resuelta' %>"><%= guardian.active ? 'Activo' : 'Inactivo' %></span>
+              </div>
+
+              <form method="POST" action="/admin/apoderados/<%= guardian.id %>">
+                <div class="row">
+                  <label>RUT <input name="rut" value="<%= guardian.rut %>" required /></label>
+                  <label>Nombre completo <input name="full_name" value="<%= guardian.full_name %>" required /></label>
+                  <label>Correo <input type="email" name="email" value="<%= guardian.email %>" required /></label>
+                </div>
+                <div class="row">
+                  <label>Nueva contraseña <input type="password" name="password" autocomplete="new-password" placeholder="Dejar en blanco para conservarla" /></label>
+                  <label>Estado
+                    <select name="active">
+                      <option value="1" <%= guardian.active ? 'selected' : '' %>>Activo</option>
+                      <option value="0" <%= guardian.active ? '' : 'selected' %>>Inactivo</option>
+                    </select>
+                  </label>
+                </div>
+                <button class="secondary" type="submit">Guardar datos</button>
+              </form>
+
+              <div class="guardian-links">
+                <h4>Estudiantes vinculados</h4>
+                <% const guardianLinks = links.filter((link) => link.guardian_user_id === guardian.id); %>
+                <% if (guardianLinks.length) { %>
+                  <ul>
+                    <% guardianLinks.forEach((link) => { %>
+                      <li>
+                        <span><strong><%= link.first_name %> <%= link.last_name %></strong> · <%= link.rut %><%= link.relationship ? ` · ${link.relationship}` : '' %></span>
+                        <form method="POST" action="/admin/apoderados/<%= guardian.id %>/vinculos/<%= link.student_id %>/desactivar" onsubmit="return confirm('¿Desactivar este vínculo? El apoderado perderá acceso al estudiante.');">
+                          <button class="danger" type="submit">Desvincular</button>
+                        </form>
+                      </li>
+                    <% }) %>
+                  </ul>
+                <% } else { %>
+                  <p class="muted">No tiene estudiantes vinculados.</p>
+                <% } %>
+
+                <form class="row guardian-link-form" method="POST" action="/admin/apoderados/<%= guardian.id %>/vinculos">
+                  <label>Agregar estudiante
+                    <select name="student_id" required>
+                      <option value="">Selecciona un estudiante</option>
+                      <% students.forEach((student) => { %>
+                        <option value="<%= student.id %>"><%= student.first_name %> <%= student.last_name %> · <%= student.rut %> (<%= student.status %>)</option>
+                      <% }) %>
+                    </select>
+                  </label>
+                  <label>Parentesco (opcional) <input name="relationship" maxlength="100" placeholder="Madre, padre, tutor..." /></label>
+                  <button type="submit">Vincular estudiante</button>
+                </form>
+              </div>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <p class="muted">Todavía no hay apoderados registrados.</p>
+        <% } %>
+      </section>
+    </main>
+    <script>
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Inicio</a>
+          <a href="/profesor/asistencia">Asistencia</a>
+          <a href="/profesor/alertas">Alertas</a>
+          <a href="/historial">Historial</a>
+          <a href="/reportes">Reportes</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <h1>Panel del profesor</h1>
+      <section class="grid">
+        <div class="stat"><h3>Cursos asignados</h3><p><%= courses.length %></p></div>
+        <div class="stat"><h3>Estudiantes activos</h3><p><%= studentCount %></p></div>
+        <div class="stat stat-highlight"><h3>Alertas de mis cursos</h3><p><%= alertCount %></p><a href="/profesor/alertas" class="btn-link">Consultar alertas</a></div>
+      </section>
+
+      <div class="card">
+        <h2>Mis cursos</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Curso</th>
+                <th>Nivel</th>
+                <th>Año</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% courses.forEach((course) => { %>
+                <tr>
+                  <td><%= course.name %></td>
+                  <td><%= course.level %></td>
+                  <td><%= course.academic_year %></td>
+                  <td><%= course.status %></td>
+                  <td><a class="btn-link" href="/profesor/asistencia?courseId=<%= course.id %>">Registrar asistencia</a></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <script>
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

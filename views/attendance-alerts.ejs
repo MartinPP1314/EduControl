@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Inicio</a>
+          <% if (canManageAlerts) { %>
+            <a href="/admin/estudiantes">Estudiantes</a>
+            <a href="/admin/cursos">Cursos</a>
+            <a href="/admin/alertas">Alertas</a>
+          <% } else { %>
+            <a href="/profesor/asistencia">Asistencia</a>
+            <a href="/profesor/alertas">Alertas de mis cursos</a>
+          <% } %>
+          <a href="/historial">Historial</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <div class="dashboard-heading">
+        <div>
+          <p class="dashboard-eyebrow">Seguimiento de asistencia</p>
+          <h1><%= title %></h1>
+          <p class="muted"><%= canManageAlerts ? 'Alertas de todos los cursos y su historial.' : 'Solo puedes consultar alertas de tus cursos.' %></p>
+        </div>
+      </div>
+
+      <section class="grid dashboard-stats alert-summary" aria-label="Resumen de alertas">
+        <div class="stat"><h3>Pendientes</h3><p><%= summary.pending %></p></div>
+        <div class="stat"><h3>Revisadas</h3><p><%= summary.reviewed %></p></div>
+        <div class="stat"><h3>Resueltas</h3><p><%= summary.resolved %></p></div>
+      </section>
+
+      <section class="card dashboard-card">
+        <div class="section-heading">
+          <div>
+            <h2>Historial de alertas</h2>
+            <p class="muted">Se conserva cada alerta generada y sus cambios de estado.</p>
+          </div>
+        </div>
+        <form class="alert-filter" method="GET" action="<%= alertsPath %>">
+          <label>Estado
+            <select name="status">
+              <option value="">Todos los estados</option>
+              <option value="pendiente" <%= selectedStatus === 'pendiente' ? 'selected' : '' %>>Pendiente</option>
+              <option value="revisada" <%= selectedStatus === 'revisada' ? 'selected' : '' %>>Revisada</option>
+              <option value="resuelta" <%= selectedStatus === 'resuelta' ? 'selected' : '' %>>Resuelta</option>
+            </select>
+          </label>
+          <button type="submit">Filtrar</button>
+        </form>
+
+        <% if (alerts.length) { %>
+          <div class="table-wrap">
+            <table class="dashboard-table alert-table">
+              <thead>
+                <tr>
+                  <th>Estudiante</th>
+                  <th>Curso</th>
+                  <th>Alerta</th>
+                  <th>Generada</th>
+                  <th>Estado</th>
+                  <% if (canManageAlerts) { %><th>Seguimiento</th><% } %>
+                </tr>
+              </thead>
+              <tbody>
+                <% alerts.forEach((alert) => { %>
+                  <tr>
+                    <td><strong><%= alert.first_name %> <%= alert.last_name %></strong></td>
+                    <td><%= alert.course_name %><span class="table-secondary"><%= alert.course_level %> · <%= alert.academic_year %></span></td>
+                    <td>
+                      <% if (alert.alert_type === 'asistencia_bajo_85') { %>
+                        <strong>Asistencia inferior al 85%</strong>
+                        <span class="table-secondary">Actual: <%= Number(alert.attendance_percentage).toFixed(1) %>%</span>
+                      <% } else { %>
+                        <strong>Tres inasistencias consecutivas</strong>
+                        <span class="table-secondary"><%= alert.streak_start_date %> a <%= alert.trigger_date %></span>
+                      <% } %>
+                    </td>
+                    <td><%= new Date(alert.generated_at).toLocaleString('es-CL') %></td>
+                    <td>
+                      <span class="alert-status <%= alert.status %>"><%= alert.status %></span>
+                      <% if (alert.status === 'resuelta' && alert.resolved_by_name) { %>
+                        <span class="table-secondary">Por <%= alert.resolved_by_name %></span>
+                      <% } %>
+                    </td>
+                    <% if (canManageAlerts) { %>
+                      <td>
+                        <% if (alert.status !== 'resuelta') { %>
+                          <form class="alert-status-form" method="POST" action="/admin/alertas/<%= alert.id %>/estado">
+                            <label class="sr-only" for="alert-status-<%= alert.id %>">Estado para <%= alert.first_name %> <%= alert.last_name %></label>
+                            <select id="alert-status-<%= alert.id %>" name="status">
+                              <option value="pendiente" <%= alert.status === 'pendiente' ? 'selected' : '' %>>Pendiente</option>
+                              <option value="revisada" <%= alert.status === 'revisada' ? 'selected' : '' %>>Revisada</option>
+                              <option value="resuelta">Resuelta</option>
+                            </select>
+                            <button type="submit">Guardar</button>
+                          </form>
+                        <% } else { %>
+                          <span class="table-secondary"><%= alert.resolution_note || 'Cerrada' %></span>
+                        <% } %>
+                      </td>
+                    <% } %>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="empty-state">No hay alertas para el estado seleccionado.</p>
+        <% } %>
+      </section>
+    </main>
+    <script>
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

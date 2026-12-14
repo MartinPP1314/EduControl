@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <a class="brand" href="/dashboard" aria-label="EduControl - Inicio"><img class="brand-logo" src="/educontrol-logo.png" alt="EduControl" /></a>
+        <nav class="main-nav">
+          <a href="/dashboard">Inicio</a>
+          <a href="/apoderado/alertas">Alertas</a>
+          <a href="#perfil">Mi perfil</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.message %></div><% } %>
+      <div class="dashboard-heading">
+        <div>
+          <p class="dashboard-eyebrow">Acceso familiar</p>
+          <h1>Bienvenido(a), <%= user.full_name %></h1>
+          <p class="muted">Consulta la asistencia de los estudiantes vinculados a tu cuenta.</p>
+        </div>
+        <a class="btn-link" href="/apoderado/alertas">Ver todas las alertas</a>
+      </div>
+
+      <section class="grid dashboard-stats" aria-label="Resumen de estudiantes">
+        <div class="stat"><h3>Estudiantes vinculados</h3><p><%= students.length %></p></div>
+        <div class="stat stat-highlight"><h3>Alertas pendientes</h3><p><%= pendingAlertCount %></p></div>
+      </section>
+
+      <section class="card" id="perfil">
+        <h2>Mis datos personales</h2>
+        <p class="muted">Puedes actualizar tus datos de contacto y cambiar tu contraseña.</p>
+        <form method="POST" action="/apoderado/perfil">
+          <div class="row">
+            <label>RUT <input name="rut" value="<%= user.rut %>" required /></label>
+            <label>Nombre completo <input name="full_name" value="<%= user.full_name %>" required /></label>
+          </div>
+          <div class="row">
+            <label>Correo <input type="email" name="email" value="<%= user.email %>" required /></label>
+            <label>Nueva contraseña <input type="password" name="password" autocomplete="new-password" placeholder="Dejar en blanco para conservarla" /></label>
+          </div>
+          <button type="submit">Guardar mis datos</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Mis estudiantes</h2>
+            <p class="muted">Solo se muestran estudiantes asociados por la administración.</p>
+          </div>
+        </div>
+        <% if (students.length) { %>
+          <div class="guardian-student-grid">
+            <% students.forEach((student) => { %>
+              <article class="guardian-student-card">
+                <div>
+                  <h3><%= student.first_name %> <%= student.last_name %></h3>
+                  <p class="muted"><%= student.relationship || 'Vínculo confirmado' %> · <%= student.student_status %></p>
+                </div>
+                <div class="guardian-student-stats">
+                  <span>Asistencia <strong><%= student.attendance_percentage === null ? 'Sin datos' : `${student.attendance_percentage}%` %></strong></span>
+                  <span>Inasistencias <strong><%= student.absence_count %></strong></span>
+                  <span>Atrasos <strong><%= student.late_count %></strong></span>
+                  <span>Cursos activos <strong><%= student.active_course_count %></strong></span>
+                </div>
+                <p class="small">Último registro: <%= student.last_attendance_date || 'Sin registros' %></p>
+                <a class="btn-link" href="/apoderado/estudiantes/<%= student.id %>">Consultar asistencia</a>
+              </article>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p class="muted">Aún no hay estudiantes vinculados. Contacta a la administración del establecimiento.</p>
+        <% } %>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Alertas recientes</h2>
+            <p class="muted">Avisos relacionados con tus estudiantes; solo lectura.</p>
+          </div>
+          <a class="btn-link" href="/apoderado/alertas">Historial de alertas</a>
+        </div>
+        <% if (recentAlerts.length) { %>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Estudiante</th><th>Curso</th><th>Alerta</th><th>Fecha</th><th>Estado</th></tr></thead>
+              <tbody>
+                <% recentAlerts.forEach((alert) => { %>
+                  <tr>
+                    <td><%= alert.first_name %> <%= alert.last_name %></td>
+                    <td><%= alert.course_name %></td>
+                    <td><%= alert.alert_type === 'asistencia_bajo_85' ? `Asistencia inferior al 85% (${Number(alert.attendance_percentage).toFixed(1)}%)` : 'Tres inasistencias consecutivas' %></td>
+                    <td><%= alert.generated_at %></td>
+                    <td><span class="alert-status <%= alert.status %>"><%= alert.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="muted">No hay alertas para tus estudiantes.</p>
+        <% } %>
+      </section>
+    </main>
+    <script>
+      window.addEventListener('scroll', () => {
+        const header = document.querySelector('header');
+        if (!header) return;
+        header.classList.toggle('scrolled', window.scrollY > 8);
+      });
+    </script>
+  </body>
+</html>

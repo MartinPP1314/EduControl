@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+def configuredApiUrl = providers.gradleProperty('educontrolApiBaseUrl').orElse('').get()
+def releaseTaskRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
+
+if (releaseTaskRequested &&
+        (!configuredApiUrl.toLowerCase().startsWith('https://'))) {
+    throw new GradleException('Las compilaciones release requieren -PeducontrolApiBaseUrl con una URL HTTPS.')
+}
+
+android {
+    namespace 'cl.educontrol.mobile'
+    compileSdk 36
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    defaultConfig {
+        applicationId 'cl.educontrol.mobile'
+        minSdk 23
+        targetSdk 36
+        versionCode 2
+        versionName '1.1'
+        buildConfigField 'String', 'API_BASE_URL', "\"${configuredApiUrl}\""
+    }
+
+    buildTypes {
+        debug {
+            if (!configuredApiUrl) {
+                buildConfigField 'String', 'API_BASE_URL', '"http://10.0.2.2:3000"'
+            }
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.work:work-runtime:2.10.1'
+    implementation 'androidx.activity:activity:1.13.0'
+    implementation 'androidx.camera:camera-camera2:1.6.2'
+    implementation 'androidx.camera:camera-lifecycle:1.6.2'
+    implementation 'androidx.camera:camera-view:1.6.2'
+    implementation 'com.google.mlkit:barcode-scanning:17.3.0'
+}

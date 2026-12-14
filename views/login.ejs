@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="login-wrap">
+    <div class="login-box">
+      <img class="login-logo" src="/educontrol-logo.png" alt="EduControl" />
+      <p class="muted">Sistema de control de asistencia estudiantil</p>
+
+      <% if (flash) { %>
+        <div class="flash <%= flash.type %>"><%= flash.message %></div>
+      <% } %>
+
+      <form method="POST" action="/login">
+        <label>
+          Correo institucional
+          <input type="email" name="email" placeholder="usuario@educontrol.cl" required />
+        </label>
+        <label>
+          Contraseña
+          <input type="password" name="password" placeholder="••••••••" required />
+        </label>
+        <button type="submit">Ingresar</button>
+      </form>
+
+    </div>
+  </body>
+</html>
