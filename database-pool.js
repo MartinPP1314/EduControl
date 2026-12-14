@@ -14,7 +14,7 @@ function createSupabasePool(connectionString = process.env.DATABASE_URL) {
   let ca;
 
   try {
-    ca = fs.readFileSync(certificatePath, 'utf8');
+    ca = process.env.SUPABASE_SSL_CA || fs.readFileSync(certificatePath, 'utf8');
   } catch (error) {
     if (error.code === 'ENOENT') {
       throw new Error(

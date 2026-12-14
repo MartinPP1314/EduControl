@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "educontrol",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-14",
+  "containers": [
+    {
+      "class_name": "EduControlContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": { "dockerfile": "./Dockerfile" }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "EDUCONTROL", "class_name": "EduControlContainer" }]
+  },
+  "exports": {
+    "EduControlContainer": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "secrets": {
+    "required": ["DATABASE_URL", "SESSION_SECRET", "SUPABASE_SSL_CA"]
+  },
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,9 @@
+**
+!package.json
+!package-lock.json
+!*.js
+!database-schema*.sql
+!views/
+!views/**
+!public/
+!public/**

@@ -34,6 +34,10 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const transactionContext = new AsyncLocalStorage();
 const usesSupabase = Boolean(process.env.DATABASE_URL);
+const runsInCloudContainer = process.env.EDUCONTROL_CLOUD_CONTAINER === 'true';
+if (runsInCloudContainer && (!usesSupabase || !process.env.SESSION_SECRET)) {
+  throw new Error('El contenedor requiere DATABASE_URL y SESSION_SECRET.');
+}
 const pool = usesSupabase
   ? createSupabasePool()
   : null;
@@ -47,6 +51,10 @@ if (!usesSupabase) {
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+if (runsInCloudContainer) {
+  app.set('trust proxy', 1);
+  app.get('/healthz', (_req, res) => res.sendStatus(204));
+}
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -54,7 +62,14 @@ app.use(session({
   secret: process.env.SESSION_SECRET || 'educontrol-secret-key',
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 1000 * 60 * 60 * 12 }
+  ...(runsInCloudContainer && {
+    store: new (require('connect-pg-simple')(session))({
+      pool,
+      tableName: 'web_sessions',
+      createTableIfMissing: true
+    })
+  }),
+  cookie: { maxAge: 1000 * 60 * 60 * 12, secure: runsInCloudContainer }
 }));
 
 const statuses = ['Presente', 'Ausente', 'Atrasado', 'Justificado'];

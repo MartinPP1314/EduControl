@@ -33,6 +33,18 @@ Inicia la aplicación con:
 npm start
 ```
 
+## Despliegue en Cloudflare Containers
+
+En **Workers & Pages**, conecta el Worker `educontrol` al repositorio `MartinPP1314/EduControl` y a la rama `main`. Usa la raíz del repositorio y el comando de despliegue `npm run deploy:cloudflare`. Deja vacío el comando de compilación personalizado. Workers Builds prepara la imagen desde el `Dockerfile`. Cloudflare Containers requiere Workers Paid.
+
+En **Settings → Variables and Secrets**, configura estos valores como secretos del Worker antes de desplegar.
+
+- `DATABASE_URL` con la URI de Supabase **Shared Pooler → Session**.
+- `SUPABASE_SSL_CA` con el contenido PEM completo de `supabase-ca.crt`.
+- `SESSION_SECRET` con un secreto aleatorio fuerte para este despliegue.
+
+El contenedor usa Supabase para los datos y las sesiones web. La base debe tener un administrador activo. Los registros de arranque se pueden consultar en **Workers & Pages → Containers**. Para comprobar el despliegue, abre `/login` en la URL del Worker.
+
 ## Alertas de asistencia
 
 EduControl genera alertas al iniciar con los registros existentes y después de guardar asistencia. El porcentaje considera presentes y atrasados sobre los registros no justificados; un resultado estrictamente menor a 85% genera alerta. Tres estados `Ausente` seguidos en un curso generan una alerta de inasistencia consecutiva. `Justificado`, `Presente` y `Atrasado` no cuentan como ausencia consecutiva; un registro faltante tampoco se interpreta como ausencia.

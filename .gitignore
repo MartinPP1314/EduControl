@@ -1,5 +1,8 @@
 node_modules/
-.env
+.env*
+!.env.example
+.dev.vars*
+.wrangler/
 supabase-ca.crt
 /EduControl-codigo-fuente.zip
 data/*.db
